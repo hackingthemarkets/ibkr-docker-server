@@ -17,6 +17,7 @@ be open to the internet.
 | `quote.py` | Tests real-time market data |
 | `scripts/gateway_watchdog.py` | Checks Gateway and restarts it when it's stuck |
 | `deploy/gateway-watchdog/` | Installs the watchdog as a system service |
+| `deploy/dashboard/` | The finished trading dashboard from the Stocks in Play series |
 
 ## Start Gateway on the server
 

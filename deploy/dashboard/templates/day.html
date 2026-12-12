@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ funnel.session }}{% endblock %}
+{% block head %}{% if live and not live.stale %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block body %}
+<h1>{{ funnel.session }}, {{ account }} <span class="{{ 'good' if funnel.status == 'COMPLETE' else 'bad' }}">{{ funnel.status }}</span></h1>
+<p><a href="/compare/{{ funnel.session }}">Paper vs. live on this day</a></p>
+{% if run.error %}<p class="bad">{{ run.error }}</p>{% endif %}
+
+{% if live %}
+<h2>Live P&amp;L:
+  {% if live.pnl is none %}<span class="quiet">no numbers yet</span>
+  {% else %}<span class="{{ 'good' if live.pnl > 0 else 'bad' }}">{{ '%+.2f' % live.pnl }}</span>{% endif %}
+</h2>
+<p class="{{ 'bad' if live.stale else 'quiet' }}">
+  Open {{ '%+.2f' % live.open_pnl }} · finished {{ '%+.2f' % live.finished_pnl }} · after commissions ·
+  {{ 'stopped updating at' if live.stale else 'updated' }} {{ live.time }} New York time
+  {% if live.missing %}· still waiting for {{ live.missing }} from IBKR{% endif %}
+</p>
+<table>
+  <tr><th>Symbol</th><th>Direction</th><th>Status</th><th class="number">P&amp;L</th></tr>
+  {% for stock in live.stocks %}
+  <tr>
+    <td>{{ stock.symbol }}</td>
+    <td>{{ stock.direction }}</td>
+    <td>{{ stock.status }}</td>
+    <td class="number {{ 'quiet' if stock.pnl is none else 'good' if stock.pnl > 0 else 'bad' }}">{{ '%+.2f' % stock.pnl if stock.pnl is not none else '–' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Stages</h2>
+<table>
+  <tr><th>Stage</th><th>Finished</th><th>Details</th></tr>
+  {% for name, stage in run.get('stages', {}).items() %}
+  <tr>
+    <td>{{ name }}</td>
+    <td>{{ stage.at[11:19] }} UTC</td>
+    <td class="quiet">{% for key, value in stage.items() if key != 'at' %}{{ key }}: {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Stocks in play</h2>
+<table>
+  <tr>
+    <th class="number">Rank</th><th>Symbol</th><th>Direction</th><th class="number">RVOL</th>
+    <th class="number">Level</th><th>Entry</th><th class="number">Net P&amp;L</th>
+  </tr>
+  {% for stock in stocks %}
+  <tr>
+    <td class="number">{{ stock.rank }}</td>
+    <td><a href="/{{ account }}/day/{{ funnel.session }}/{{ stock.symbol }}">{{ stock.symbol }}</a></td>
+    <td>{{ stock.direction }}</td>
+    <td class="number">{{ '%.2f' % stock.rvol }}</td>
+    <td class="number">{{ '%.2f' % (stock.opening_high if stock.direction == 'LONG' else stock.opening_low) }}</td>
+    <td>
+      {% if not stock.order %}–
+      {% elif stock.order.entry_fill %}filled at {{ '%.2f' % stock.order.entry_fill }}
+      {% else %}{{ stock.order.get('entry_status', 'preview') }}{% endif %}
+    </td>
+    <td class="number">{{ stock.trade.net_pnl if stock.trade else '–' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if close %}
+<h2>Close</h2>
+<p class="{{ 'good' if close.status == 'PASS' else 'bad' }}">
+  {{ close.status }}: {{ close.exit_orders }} exit orders, {{ close.unfilled_orders }} unfilled orders
+</p>
+{% endif %}
+
+<h2>Not selected</h2>
+<table>
+  <tr><th>Symbol</th><th>Why</th></tr>
+  {% for candidate in rejected %}
+  <tr><td>{{ candidate.symbol }}</td><td class="quiet">{{ candidate.reasons | join(', ') }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

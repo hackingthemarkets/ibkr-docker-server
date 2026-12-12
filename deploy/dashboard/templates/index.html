@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Trading days, {{ account }}</h1>
+<table>
+  <tr>
+    <th>Day</th><th>Status</th>
+    <th class="number">Scanned</th><th class="number">Eligible</th>
+    <th class="number">Selected</th><th class="number">Orders</th><th class="number">Trades</th>
+    <th class="number">Net P&amp;L</th>
+  </tr>
+  {% for day in days %}
+  <tr>
+    <td><a href="/{{ account }}/day/{{ day.session }}">{{ day.session }}</a></td>
+    <td class="{{ 'good' if day.status == 'COMPLETE' else 'bad' }}">{{ day.status }}</td>
+    <td class="number">{{ day.scanned }}</td>
+    <td class="number">{{ day.eligible }}</td>
+    <td class="number">{{ day.selected }}</td>
+    <td class="number">{{ day.orders }}</td>
+    <td class="number">{{ day.trades }}</td>
+    <td class="number {{ 'good' if day.net_pnl and day.net_pnl > 0 else 'bad' if day.net_pnl else 'quiet' }}">
+      {{ '%+.2f' % day.net_pnl if day.net_pnl is not none else '–' }}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="quiet">No run folders yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

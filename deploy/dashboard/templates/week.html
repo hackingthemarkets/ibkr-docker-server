@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}This week{% endblock %}
+{% block body %}
+<h1>{{ start }} to {{ end }}, {{ account }}</h1>
+{% if trades %}
+<table>
+  <tr><th>Trades</th><td class="number">{{ trades }} ({{ winners }} winners)</td></tr>
+  <tr><th>Gross</th><td class="number">{{ '%+.2f' % total_gross }}</td></tr>
+  <tr><th>Entry slippage</th><td class="number">{{ '%+.2f' % total_entry_slippage }}</td></tr>
+  <tr><th>Commissions</th><td class="number">{{ '%.2f' % total_commissions }}</td></tr>
+  <tr><th>Net</th><td class="number">{{ '%+.2f' % total_net }}</td></tr>
+  <tr><th>Average net a trade</th><td class="number">{{ '%+.2f' % average_net }}</td></tr>
+</table>
+<table>
+  <tr><th>Day</th><th class="number">Trades</th><th class="number">Net P&amp;L</th></tr>
+  {% for day in days %}
+  <tr>
+    <td><a href="/{{ account }}/day/{{ day.session }}">{{ day.session }}</a></td>
+    <td class="number">{{ day.trades }}</td>
+    <td class="number {{ 'good' if day.net > 0 else 'bad' }}">{{ '%+.2f' % day.net }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="quiet">No trades this week.</p>
+{% endif %}
+{% endblock %}

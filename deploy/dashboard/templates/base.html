@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trading days{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <a href="/paper/">Paper</a> · <a href="/live/">Live</a>
+    &nbsp;|&nbsp; {{ account }}: <a href="/{{ account }}/">Days</a> · <a href="/{{ account }}/week">This week</a>
+  </nav>
+  <p class="quiet">
+    {% for name, gateway in gateways.items() %}
+    {{ name }} Gateway:
+    {% if gateway %}<span class="{{ 'good' if gateway.status == 'HEALTHY' else 'bad' }}">{{ gateway.status }}</span>{% else %}no watchdog{% endif %}
+    {% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% block body %}{% endblock %}
+</body>
+</html>

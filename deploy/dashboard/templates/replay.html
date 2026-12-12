@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ stock.symbol }} on {{ session }}, {{ account }}{% endblock %}
+{% block body %}
+<p><a href="/{{ account }}/day/{{ session }}">← {{ session }}</a></p>
+<h1>{{ stock.symbol }} {{ stock.direction }}, {{ account }}</h1>
+{% for title, svg in charts %}
+<h2>{{ title }}</h2>
+{{ svg | safe }}
+{% endfor %}
+<table>
+  <tr><th>Traded through the level</th><td>{{ study.crossed_at or 'never' }}{% if study.already_past %} (already past when the order arrived){% endif %}</td></tr>
+  {% if study.crossed_at and not study.filled %}
+  <tr><th>Why no fill</th><td>{{ 'nothing traded between the level and the limit' if not study.traded_within_limit else study.entry_status }}</td></tr>
+  {% endif %}
+  {% if study.filled %}
+  <tr><th>Seconds from the level to the fill</th><td>{{ study.entry_delay_seconds }}</td></tr>
+  <tr><th>Entry slippage</th><td>{{ '%.2f' % study.entry_slippage }} a share</td></tr>
+  {% endif %}
+  {% if study.seconds_to_stop is defined %}
+  <tr><th>Seconds from the fill to the stop</th><td>{{ study.seconds_to_stop }}</td></tr>
+  <tr><th>Prints through the stop before the fill</th><td>{{ study.prints_beyond_stop }} (the first was {{ study.trigger_size | int }} shares)</td></tr>
+  <tr><th>Back past the stop within 5 s / 30 s</th><td>{{ 'yes' if study.back_within_5s else 'no' }} / {{ 'yes' if study.back_within_30s else 'no' }}</td></tr>
+  <tr><th>Stop slippage</th><td>{{ '%.2f' % study.stop_slippage }} a share</td></tr>
+  <tr><th>Best move its way after the stop</th><td>{{ '%.2f' % study.best_after_stop }} a share{% if study.closed_beyond_entry %}, and it closed past the entry{% endif %}</td></tr>
+  {% endif %}
+</table>
+<p class="quiet">{{ ticks }} trade ticks downloaded. Times are New York.</p>
+{% endblock %}

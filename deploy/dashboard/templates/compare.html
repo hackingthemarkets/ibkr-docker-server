@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Paper vs. live, {{ session }}{% endblock %}
+{% block body %}
+<h1>Paper vs. live, {{ session }}</h1>
+<p>
+  {{ both }} stocks traded on both, {{ paper_only }} only on paper, {{ live_only }} only on live.
+  {% if both %}
+  On average, live entered <b>{{ '%+.3f' % average_entry_gap }}</b> and exited
+  <b>{{ '%+.3f' % average_exit_gap }}</b> a share worse than paper. (Negative is better.)
+  {% endif %}
+</p>
+<table>
+  <tr>
+    <th>Symbol</th><th>Direction</th>
+    <th class="number">Paper entry</th><th class="number">Live entry</th><th class="number">Entry gap</th>
+    <th class="number">Paper exit</th><th class="number">Live exit</th><th class="number">Exit gap</th>
+  </tr>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.symbol }}</td>
+    <td>{{ row.direction }}</td>
+    <td class="number">{{ row.paper.entry if row.paper else '–' }}</td>
+    <td class="number">{{ row.live.entry if row.live else '–' }}</td>
+    <td class="number {{ 'bad' if row.entry_gap and row.entry_gap > 0 else 'good' if row.entry_gap is defined else 'quiet' }}">
+      {{ '%+.2f' % row.entry_gap if row.entry_gap is defined else '–' }}
+    </td>
+    <td class="number">{{ row.paper.exit if row.paper else '–' }}</td>
+    <td class="number">{{ row.live.exit if row.live else '–' }}</td>
+    <td class="number {{ 'bad' if row.exit_gap and row.exit_gap > 0 else 'good' if row.exit_gap is defined else 'quiet' }}">
+      {{ '%+.2f' % row.exit_gap if row.exit_gap is defined else '–' }}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="quiet">Gaps are per share. Live trades one share, so its own P&amp;L is mostly commission; compare the prices, not its net P&amp;L.</p>
+{% endblock %}
